@@ -16,6 +16,7 @@
 
 Three people work on this repo at once, each with their own Claude Code session on their own branch.
 
+- **First time in a clone** (no `git config hackathon.name`): run `/setup` before anything else.
 - **Never commit or push to `main` directly.** Work on your own branch.
 - **To share work:** use `/merge-request` to join the merge queue. When it's your turn, a prompt hook will say so; then run `/land`.
 - **`/land`** merges the latest `main` into your branch and adapts your code to teammates' changes. You test by hand, then it pushes to `main` and passes the turn on.

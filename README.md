@@ -6,6 +6,7 @@ Templates, skills and test files for a Mobley-Hayes lab AI hackathon.
 
 Teams of about three each work in their own Claude Code session, on their own branch. They merge into `main` one at a time:
 
+0. **`/setup`** (once per person) asks your name, turns on the queue and push guard, and creates your branch.
 1. **`/merge-request`** puts you in the team's queue. The queue is a file on a `merge-queue` git branch, so it needs no server or GitHub Actions.
 2. **When it's your turn,** a Claude Code prompt hook announces it in your session.
 3. **`/land`:**
@@ -20,6 +21,7 @@ Teams of about three each work in their own Claude Code session, on their own br
 | `scripts/queue.sh` | The queue (`setup`, `join`, `status`, `turn`, `done`, `leave`, `remove`, `hook`) |
 | `.githooks/pre-push` | Blocks pushes to `main` without the turn |
 | `.claude/settings.json` | Prompt hook that announces your turn and teammates' landings |
+| `.claude/skills/setup/` | `/setup` skill: one-time name, queue and branch setup |
 | `.claude/skills/merge-request/` | `/merge-request` skill |
 | `.claude/skills/land/` | `/land` skill |
 | `CLAUDE.md` | Task, how to run, how to check by hand (fill in), plus workflow rules |

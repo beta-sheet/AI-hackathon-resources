@@ -14,21 +14,16 @@ Each of you runs your **own Claude Code session on your own laptop** (the deskto
    cd <repo folder>
    ```
 
-2. Turn on the queue with a name your teammates will recognize:
+2. Open this folder in Claude Code. If it asks whether to trust the folder, allow it: the queue's turn notices depend on it.
 
-   ```bash
-   scripts/queue.sh setup "Your Name"
-   ```
+3. Type **`/setup`**. Claude will:
+   - ask your name (use one your teammates will recognize)
+   - turn on the queue, plus a guard that blocks pushes to `main` unless it's your turn
+   - create your own branch from the latest `main`
 
-   This also turns on a guard that blocks pushes to `main` unless it's your turn.
+4. Start working.
 
-3. Make your own branch:
-
-   ```bash
-   git switch -c your-name
-   ```
-
-4. Open this folder in Claude Code and start working.
+Without Claude, the same setup is `scripts/queue.sh setup "Your Name"` followed by `git switch -c your-name`.
 
 ## The loop
 
