@@ -29,8 +29,6 @@ Each person works in their own Claude Code session on their own branch, and the 
 - **`/merge-request`**: commits your work and puts you in the queue.
 - **`/land`** (on your turn, which Claude announces): merges the latest `main`, reconciles it with your work, lets you test by hand, then pushes to `main`.
 
-A git pre-push guard refuses pushes to `main` from anyone who doesn't hold the turn. The queue lives on a `merge-queue` git branch, so it needs no server or GitHub Actions.
-
 ## `challenge-tasks/`
 
 Example tasks for teams to tackle: setting up protein-ligand systems (CDK2 with new ligands, PFKFB3) for MD simulations.
