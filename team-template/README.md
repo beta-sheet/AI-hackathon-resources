@@ -20,6 +20,7 @@ Each of you runs your **own Claude Code session on your own laptop** (the deskto
    - ask your name (use one your teammates will recognize)
    - turn on the queue, plus a guard that blocks pushes to `main` unless it's your turn
    - create your own branch from the latest `main`
+   - set up a live view of the queue: a **side panel** in the desktop app (it appears in your next session), or a **status line** in the terminal. Both refresh every 30 seconds.
 
 4. Start working.
 
@@ -28,7 +29,7 @@ Without Claude, the same setup is `scripts/queue.sh setup "Your Name"` followed 
 ## The loop
 
 1. **Work** on your branch with Claude.
-2. **When you have something worth sharing,** type `/merge-request`. You're added to the queue and can keep working.
+2. **When you have something worth sharing,** type `/merge-request`. Claude commits your work with a message it writes, adds a one-line summary for your teammates, and puts you in the queue. You can keep working.
 3. **When it's your turn,** Claude tells you (or check with `scripts/queue.sh status`). Type `/land`. Claude will:
    - pull the latest `main` and fit your work together with your teammates' changes
    - summarize what they changed

@@ -6,8 +6,8 @@ Templates, skills and test files for a Mobley-Hayes lab AI hackathon.
 
 Teams of about three each work in their own Claude Code session, on their own branch. They merge into `main` one at a time:
 
-0. **`/setup`** (once per person) asks your name, turns on the queue and push guard, and creates your branch.
-1. **`/merge-request`** puts you in the team's queue. The queue is a file on a `merge-queue` git branch, so it needs no server or GitHub Actions.
+0. **`/setup`** (once per person) asks your name, turns on the queue and push guard, creates your branch, and sets up a live queue view: a side panel in the desktop app, or a status line in the terminal CLI.
+1. **`/merge-request`** commits your work with a message Claude writes and puts you in the team's queue with a one-line summary. The queue is a file on a `merge-queue` git branch, so it needs no server or GitHub Actions.
 2. **When it's your turn,** a Claude Code prompt hook announces it in your session.
 3. **`/land`:**
    - pulls the latest `main`
@@ -18,12 +18,14 @@ Teams of about three each work in their own Claude Code session, on their own br
 
 | File | Purpose |
 |---|---|
-| `scripts/queue.sh` | The queue (`setup`, `join`, `status`, `turn`, `done`, `leave`, `remove`, `hook`) |
+| `scripts/queue.sh` | The queue (`setup`, `join`, `status`, `turn`, `done`, `leave`, `remove`, `hook`, `statusline`, `json`) |
 | `.githooks/pre-push` | Blocks pushes to `main` without the turn |
 | `.claude/settings.json` | Prompt hook that announces your turn and teammates' landings |
 | `.claude/skills/setup/` | `/setup` skill: one-time name, queue and branch setup |
 | `.claude/skills/merge-request/` | `/merge-request` skill |
 | `.claude/skills/land/` | `/land` skill |
+| `tools/merge-queue-panel/` | Desktop-app side panel plugin (installed per person by `/setup`; refreshes every 30 s) |
+| `.gitignore` | Keeps each person's `.claude/settings.local.json` (status line, panel) out of git |
 | `CLAUDE.md` | Task, how to run, how to check by hand (fill in), plus workflow rules |
 | `README.md` | Participant guide |
 

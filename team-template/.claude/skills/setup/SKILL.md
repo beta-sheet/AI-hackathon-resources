@@ -1,6 +1,6 @@
 ---
 name: setup
-description: One-time setup for a teammate's clone of the team repo - asks their name, turns on the merge queue and push guard, and creates their own branch off the latest main. Use when the user runs /setup, is starting on the team repo, or the merge queue says no name is set.
+description: One-time setup for a teammate's clone of the team repo - asks their name, turns on the merge queue and push guard, creates their own branch off the latest main, and sets up the queue display (a side panel in the desktop app, a status line in the terminal CLI). Use when the user runs /setup, is starting on the team repo, or the merge queue says no name is set.
 ---
 
 # Set up this clone for the team
@@ -14,7 +14,9 @@ Run:
 - `git config core.hooksPath`
 - `git rev-parse --abbrev-ref HEAD`
 
-If a name is set, the hooks path is `.githooks` and the current branch isn't `main`, setup is already complete. Tell the user their name and branch and stop. If only some of it is done, do only the missing steps.
+Also check the queue display (step 6): `.claude/settings.local.json` has a `statusLine` running `queue.sh statusline` (terminal), or `enabledPlugins` has `merge-queue-panel@team-tools` (desktop app).
+
+If a name is set, the hooks path is `.githooks`, the current branch isn't `main` and the display is set up, setup is already complete. Tell the user their name and branch and stop. If only some of it is done, do only the missing steps.
 
 ## 2. Ask for their name
 
@@ -44,11 +46,48 @@ The branch name is the name in lowercase with spaces as hyphens and no other pun
 2. `git switch -c <branch>`.
 3. `git push -u origin <branch>`. This makes the branch name visible to teammates and gives them a backup.
 
-## 6. Confirm
+## 6. Set up the queue display
+
+Check which app this session runs in: `echo "$CLAUDE_CODE_ENTRYPOINT"`.
+
+**`claude-desktop` (the Claude desktop app): install the side panel.** From the repo root, run:
+
+```bash
+"${CLAUDE_CODE_EXECPATH:-claude}" plugin install merge-queue-panel --marketplace ./tools/merge-queue-panel --scope local --json
+```
+
+- The panel shows who has the turn, who's waiting with their summaries, the total in line and recent commits on `main`. It refreshes every 30 seconds.
+- If the install fails because a marketplace named `team-tools` already exists (e.g. from another clone), run `"${CLAUDE_CODE_EXECPATH:-claude}" plugin marketplace remove team-tools` and try once more.
+- `--scope local` turns the panel on for this folder only.
+- It loads in the user's **next** session in this folder. Tell them to start a new session; `/merge-queue` reopens the panel if they close it.
+
+**`cli` (the terminal): add the status line.** Edit `.claude/settings.local.json`, creating it if needed and keeping any keys already there, so it contains:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash '<absolute path of the repo root>/scripts/queue.sh' statusline",
+    "refreshInterval": 30
+  }
+}
+```
+
+- Use the real absolute path from `git rev-parse --show-toplevel`.
+- If a `statusLine` is already set to something else, ask before replacing it.
+- The line shows the total in line and the first 3 entries with their summaries, for example: `Merge queue (5): ▶ Ana 6m "add CSV export" · 2. Ben K "fix axis labels" · 3. Carol · +2 more`.
+- It refreshes every 30 seconds. If it doesn't appear right away, restarting `claude` in this folder shows it.
+
+**Anything else (e.g. an IDE extension):** set up the status line as for `cli`, and tell the user it may not show in their app. The chat notices still tell them when it's their turn.
+
+`.claude/settings.local.json` is personal and stays out of git.
+
+## 7. Confirm
 
 Tell the user, in a few lines:
 - their queue name and branch
+- which display they got and when it appears
 - that pushes to `main` now only work during their turn
 - the loop: work here, `/merge-request` when they have something to share, `/land` when Claude says it's their turn
 
-If Claude Code asked whether to trust this folder or allow its hooks, remind them to allow it. The hook is what tells them when it's their turn.
+If Claude Code asked whether to trust this folder or allow its hooks, remind them to allow it. The hook is what tells them in the chat when it's their turn.

@@ -23,7 +23,7 @@ cp -R "$KIT/." "$WORK/org/"
   && git add -A && git commit -qm "seed" && git push -q origin main)
 git -C "$WORK/remote.git" symbolic-ref HEAD refs/heads/main
 
-for p in alice bob carol; do
+for p in alice bob carol dave; do
   g clone -q "$WORK/remote.git" "$WORK/$p"
   (cd "$WORK/$p" && git config user.name "$p" && git config user.email "$p@example.com" \
     && scripts/queue.sh setup "$p" >/dev/null && git switch -q -c "$p-branch")
@@ -87,6 +87,27 @@ q bob leave >/dev/null
 check "queue is empty at the end" '[[ "$(q bob status)" == *"queue is empty"* ]]'
 check "override lets an organizer push" '(cd "$WORK/carol" && git commit -q --allow-empty -m hotfix && git fetch -q && git merge -q --no-edit origin/main && QUEUE_OVERRIDE=1 git push -q origin HEAD:main 2>/dev/null)'
 check "join from main is refused" '! (cd "$WORK/org" && scripts/queue.sh setup org >/dev/null && scripts/queue.sh join 2>/dev/null)'
+
+echo "Summaries, status line and JSON"
+check "status line before setup asks for /setup" '[[ "$(cd "$WORK/remote.git/.." && git clone -q remote.git fresh 2>/dev/null; cd fresh && scripts/queue.sh statusline </dev/null)" == *"run /setup"* ]]'
+check "status line shows an empty queue" '[[ "$(q alice statusline </dev/null)" == *"empty"* ]]'
+q alice join -m 'add CSV export, "quoted" and a backslash \ here' >/dev/null
+q bob join -m "fix axis labels on the energy plot" >/dev/null
+q carol join >/dev/null
+q dave join -m "dave stuff" >/dev/null
+check "summary is stored with the entry" '[ "$(git -C "$WORK/remote.git" show merge-queue:QUEUE | head -1 | cut -f4)" = "add CSV export, \"quoted\" and a backslash \\ here" ]'
+q carol join -m "load ligands from SDF" >/dev/null
+check "join -m updates an existing summary" '[ "$(git -C "$WORK/remote.git" show merge-queue:QUEUE | grep ^carol | cut -f4)" = "load ligands from SDF" ]'
+check "joining again keeps one entry each" '[ "$(git -C "$WORK/remote.git" show merge-queue:QUEUE | wc -l | tr -d " ")" = 4 ]'
+sl="$(q bob statusline </dev/null)"
+check "status line shows the total" '[[ "$sl" == "Merge queue (4):"* ]]'
+check "status line shows the first 3 and +1 more" '[[ "$sl" == *alice* && "$sl" == *"bob (you)"* && "$sl" == *carol* && "$sl" != *dave* && "$sl" == *"+1 more"* ]]'
+check "status line shortens long summaries" '[[ "$sl" == *"fix axis labels on the ener…"* ]]'
+check "status output shows summaries" '[[ "$(q bob status)" == *"fix axis labels on the energy plot"* ]]'
+js="$(q bob json)"
+check "json parses" 'printf "%s" "$js" | python3 -I -c "import json,sys; json.load(sys.stdin)"'
+check "json has queue, total and log" 'printf "%s" "$js" | python3 -I -c "import json,sys; d=json.load(sys.stdin); assert d[\"total\"]==4 and d[\"me\"]==\"bob\" and d[\"queue\"][0][\"name\"]==\"alice\" and d[\"queue\"][0][\"message\"].endswith(\"here\") and len(d[\"log\"])>=3"'
+for p in alice bob carol dave; do q $p leave >/dev/null; done
 
 echo
 echo "$pass passed, $fail failed"

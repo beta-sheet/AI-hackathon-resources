@@ -9,13 +9,16 @@
 #
 # Usage: scripts/queue.sh <command>
 #   setup [name]    one-time setup per clone: your queue name + the pre-push guard
-#   join            get in line (uses your current branch)
+#   join [-m msg]   get in line (uses your current branch); -m sets the summary
+#                   teammates see; if you are already in line, -m updates it
 #   status          show the queue, who holds the turn and for how long
 #   turn            exit 0 if it is your turn, 1 if not (prints yes/no)
 #   done            give up the turn after landing; the next person is up
 #   leave           leave the queue (wherever you are in it)
 #   remove <name>   remove a teammate (only when the team agrees, e.g. a stuck turn)
 #   hook            used by the Claude Code prompt hook; prints notices, never fails
+#   statusline      one line for the Claude Code CLI status line
+#   json            the queue and recent main commits as JSON (for the desktop panel)
 #
 # Settings (environment variables): QUEUE_TURN_LIMIT_MIN (default 15),
 # QUEUE_REMOTE (default origin), QUEUE_BRANCH (default merge-queue),
@@ -67,7 +70,7 @@ fetch_queue() {
 
 read_file() { git show "$QREF:$1" 2>/dev/null || true; }
 
-# Queue lines: name <TAB> branch <TAB> joined-at (epoch seconds)
+# Queue lines: name <TAB> branch <TAB> joined-at (epoch seconds) <TAB> summary
 head_name() { printf '%s\n' "$1" | awk -F'\t' 'NF { print $1; exit }'; }
 position_of() { printf '%s\n' "$1" | awk -F'\t' -v n="$2" 'NF { i++; if ($1 == n) { print i; exit } }'; }
 without() { printf '%s\n' "$1" | awk -F'\t' -v n="$2" 'NF && $1 != n'; }
@@ -116,7 +119,7 @@ mutate() {
 minutes_since() { echo $(( ( $(date +%s) - ${1:-$(date +%s)} ) / 60 )); }
 
 print_status() {
-  local me holder pos held line i=0 name branch
+  local me holder pos held line i=0 name branch summary
   me="$(my_name)"
   if [ -z "$Q" ]; then
     echo "The merge queue is empty. Nobody holds the turn."
@@ -124,7 +127,7 @@ print_status() {
     holder="$(head_name "$Q")"
     held="$(minutes_since "$T")"
     echo "Merge queue:"
-    while IFS="$TAB" read -r name branch _; do
+    while IFS="$TAB" read -r name branch _ summary; do
       [ -n "$name" ] || continue
       i=$((i + 1))
       if [ "$i" = 1 ]; then
@@ -134,6 +137,7 @@ print_status() {
       else
         printf '  %d. %s (%s)\n' "$i" "$name" "$branch"
       fi
+      if [ -n "$summary" ]; then printf '       "%s"\n' "$summary"; fi
     done <<EOF
 $Q
 EOF
@@ -152,9 +156,14 @@ EOF
 do_join() {
   local me branch
   me="$(my_name)"
-  if [ -n "$(position_of "$Q" "$me")" ]; then NOCHANGE=1; return; fi
+  if [ -n "$(position_of "$Q" "$me")" ]; then
+    if [ -z "$JOIN_MSG" ]; then NOCHANGE=1; return; fi
+    Q="$(printf '%s\n' "$Q" | awk -F'\t' -v OFS='\t' -v n="$me" -v m="$JOIN_MSG" 'NF { if ($1 == n) $4 = m; print }')"
+    MSG="$me updated their summary"
+    return
+  fi
   branch="$(git rev-parse --abbrev-ref HEAD)"
-  Q="$(printf '%s\n%s\t%s\t%s' "$Q" "$me" "$branch" "$(date +%s)" | awk 'NF')"
+  Q="$(printf '%s\n%s\t%s\t%s\t%s' "$Q" "$me" "$branch" "$(date +%s)" "$JOIN_MSG" | awk 'NF')"
   MSG="$me joined"
 }
 do_done() {
@@ -171,18 +180,95 @@ do_leave() {
   MSG="$who left the queue"
 }
 
+# Refresh the queue and main from the remote, at most every $1 seconds, so the
+# hook, status line and panel stay fast. Never fails.
+maybe_fetch() {
+  local now last_fetch
+  now="$(date +%s)"
+  last_fetch="$(cat "$STATE_DIR/last_fetch" 2>/dev/null || echo 0)"
+  if [ $((now - last_fetch)) -ge "${QUEUE_FETCH_INTERVAL:-$1}" ]; then
+    fetch_queue >/dev/null 2>&1 || true
+    GIT_TERMINAL_PROMPT=0 git fetch -q "$REMOTE" "$(main_branch)" >/dev/null 2>&1 || true
+    echo "$now" > "$STATE_DIR/last_fetch"
+  fi
+}
+
+# One line for the CLI status line: total, then the first 3 entries.
+run_statusline() {
+  set +e
+  [ -t 0 ] || cat >/dev/null   # Claude Code sends session JSON on stdin; not needed
+  local me total held over i=0 name branch joined msg out="" color reset=$'\033[0m'
+  me="$(git config hackathon.name 2>/dev/null || git config user.name 2>/dev/null)"
+  if [ -z "$(git config hackathon.name 2>/dev/null)" ]; then echo "Merge queue: run /setup"; exit 0; fi
+  maybe_fetch 25
+  Q="$(read_file QUEUE)"; T="$(read_file TURN_SINCE)"
+  total="$(printf '%s\n' "$Q" | awk 'NF' | wc -l | tr -d ' ')"
+  if [ "$total" = 0 ]; then echo "Merge queue: empty"; exit 0; fi
+  held="$(minutes_since "$T")"
+  while IFS="$TAB" read -r name branch joined msg; do
+    [ -n "$name" ] || continue
+    i=$((i + 1)); [ "$i" -le 3 ] || break
+    [ "$name" = "$me" ] && name="$name (you)"
+    if [ ${#msg} -gt 28 ]; then msg="${msg:0:27}…"; fi
+    if [ "$i" = 1 ]; then
+      if [ "$held" -ge "$TURN_LIMIT_MIN" ]; then color=$'\033[33m'; else color=$'\033[32m'; fi
+      out="${color}▶ ${name} ${held}m${reset}"
+    else
+      out="$out · $i. $name"
+    fi
+    [ -n "$msg" ] && out="$out \"$msg\""
+  done <<EOF
+$Q
+EOF
+  [ "$total" -gt 3 ] && out="$out · +$((total - 3)) more"
+  printf 'Merge queue (%s): %s\n' "$total" "$out"
+  exit 0
+}
+
+json_str() {
+  printf '"%s"' "$(printf '%s' "$1" | tr '\t\r\n' '   ' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+}
+
+# Queue + recent main commits as JSON, for the desktop panel.
+run_json() {
+  set +e
+  local me main now i=0 name branch joined msg sha subject author ct sep="" total held
+  me="$(git config hackathon.name 2>/dev/null)"
+  main="$(main_branch)"
+  maybe_fetch 25
+  Q="$(read_file QUEUE)"; T="$(read_file TURN_SINCE)"
+  now="$(date +%s)"
+  total="$(printf '%s\n' "$Q" | awk 'NF' | wc -l | tr -d ' ')"
+  held="$(minutes_since "$T")"
+  printf '{"me":%s,"main":%s,"limitMin":%s,"total":%s,"turnMin":%s,"queue":[' \
+    "$(json_str "$me")" "$(json_str "$main")" "$TURN_LIMIT_MIN" "$total" "${held:-0}"
+  while IFS="$TAB" read -r name branch joined msg; do
+    [ -n "$name" ] || continue
+    printf '%s{"name":%s,"branch":%s,"joinedMin":%s,"message":%s}' "$sep" \
+      "$(json_str "$name")" "$(json_str "$branch")" "$(( (now - ${joined:-$now}) / 60 ))" "$(json_str "$msg")"
+    sep=","
+  done <<EOF
+$Q
+EOF
+  printf '],"log":['
+  sep=""
+  while IFS="$TAB" read -r sha subject author ct; do
+    [ -n "$sha" ] || continue
+    printf '%s{"sha":%s,"subject":%s,"author":%s,"min":%s}' "$sep" \
+      "$(json_str "$sha")" "$(json_str "$subject")" "$(json_str "$author")" "$(( (now - ct) / 60 ))"
+    sep=","
+  done <<EOF
+$(git log -n 30 --format='%h%x09%s%x09%an%x09%ct' "refs/remotes/$REMOTE/$main" 2>/dev/null)
+EOF
+  printf ']}\n'
+  exit 0
+}
+
 # ---- hook: notices for Claude, printed into the conversation ----
 run_hook() {
   set +e
-  local now last_fetch me main pos turn_note behind main_sha last_main log
-  now="$(date +%s)"
-  last_fetch="$(cat "$STATE_DIR/last_fetch" 2>/dev/null || echo 0)"
-  # Contact the remote at most every 20 seconds so prompts stay fast.
-  if [ $((now - last_fetch)) -ge "${QUEUE_FETCH_INTERVAL:-20}" ]; then
-    fetch_queue >/dev/null 2>&1
-    GIT_TERMINAL_PROMPT=0 git fetch -q "$REMOTE" "$(main_branch)" >/dev/null 2>&1
-    echo "$now" > "$STATE_DIR/last_fetch"
-  fi
+  local me main pos turn_note behind main_sha last_main log
+  maybe_fetch 20
   me="$(git config hackathon.name || git config user.name)"
   [ -n "$me" ] || exit 0
   main="$(main_branch)"
@@ -227,6 +313,10 @@ case "$cmd" in
     echo "Queue name: $(git config hackathon.name). The pre-push guard is on: pushes to $(main_branch) need your turn."
     ;;
   join)
+    JOIN_MSG=""
+    if [ "${1:-}" = "-m" ]; then
+      JOIN_MSG="$(printf '%s' "${2:-}" | tr '\t\r\n' '   ' | cut -c1-120)"
+    fi
     [ "$(git rev-parse --abbrev-ref HEAD)" != "$(main_branch)" ] || die "you are on $(main_branch); work on your own branch (git switch -c <name>) and join from there"
     mutate do_join
     fetch_queue >/dev/null 2>&1 || true
@@ -259,7 +349,13 @@ case "$cmd" in
   hook)
     run_hook
     ;;
+  statusline)
+    run_statusline
+    ;;
+  json)
+    run_json
+    ;;
   *)
-    sed -n '2,25p' "$0"; exit 1
+    sed -n '2,29p' "$0"; exit 1
     ;;
 esac

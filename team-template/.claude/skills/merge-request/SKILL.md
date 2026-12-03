@@ -1,6 +1,6 @@
 ---
 name: merge-request
-description: Put the user in the team's merge queue so they get a turn to merge their branch into main, or show where they are in it. Use when the user wants to merge, land, push or share their work with the team, or asks about the queue or whose turn it is.
+description: Put the user in the team's merge queue so they get a turn to merge their branch into main, or show where they are in it. Commits their work with a message Claude writes and gives teammates a one-line summary. Use when the user wants to merge, land, push or share their work with the team, or asks about the queue or whose turn it is.
 ---
 
 # Join the merge queue
@@ -11,14 +11,21 @@ The team merges into `main` one person at a time. This skill gets the user in li
 
 2. **Make sure they're on their own branch.** If the current branch is `main`, create one first (`git switch -c <their-name>`), carrying their changes along. Never commit on `main`.
 
-3. **Save their work.** If `git status` shows changes, commit them on their branch with a short message describing them. Pushing the branch is optional but gives teammates a backup: `git push -u origin HEAD`.
+3. **Commit their work, writing the message yourself.** Don't ask the user for one. If `git status` shows changes:
+   - Read the diff (`git diff` and `git diff --cached`, plus any new files), and check nothing secret or junk (keys, `.env`, large generated files) is about to be committed.
+   - Stage the changes and commit with a message you write. The first line is under 72 characters, in the imperative mood, and says what changed for a teammate ("Add CSV export to the results table", not "updates"). Add a short body if the change has several parts.
+   - Show the user the message in your reply.
 
-4. **Join.** Run `scripts/queue.sh join`. It prints the queue.
+4. **Write the queue summary.** This is one line, under 70 characters, saying what the whole branch brings to `main` (not just the last commit). Base it on `git log --oneline origin/main..HEAD` and `git diff --stat origin/main...HEAD`. Teammates see it in the queue panel and the status line.
 
-5. **Tell the user** their position and who has the turn now, in one or two lines. Then:
+5. **Push the branch** as a backup and so teammates can look: `git push -u origin HEAD`.
+
+6. **Join with the summary:** `scripts/queue.sh join -m "<summary>"`. It prints the queue. If they're already in line, this only updates their summary and their place stays the same.
+
+7. **Tell the user**, in two or three lines: the commit message, their position and who has the turn now. Then:
    - If it's already their turn, offer to start `/land` now.
-   - Otherwise, say they can keep working, and that you'll tell them when their turn comes (a prompt hook announces it).
+   - Otherwise, say they can keep working, and that you'll tell them when their turn comes. They can also watch the queue panel or status line.
 
-If they're already in the queue, `join` changes nothing and just shows the status, so this skill is also the way to check the queue.
+If there's nothing new to commit and they're already in line, `scripts/queue.sh status` shows the queue; that's the way to check it.
 
 To leave the queue: `scripts/queue.sh leave`.
