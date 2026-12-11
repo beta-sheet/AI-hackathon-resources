@@ -11,8 +11,3 @@ The protein preparation needs to make sure to:
 - Resolve sidechain clashes with Dunbrack or other rotamer library
 - Resolve ALTLOCs
 - Parametrize without any issue with ff14sb
-
-These features would also be nice to have:
-- highlight different structural motifs in different colors (helices, sheets, loops)
-- for a given structure hypothesis label and highlight prominent residues, say a ligand binds near residue XYZ in chain A and there is literature on the mechanism of how it would change the confirmation of protein around it
-visualization with confidence maps either from B-factor, or from AF metrics like pLDDT, etc.
