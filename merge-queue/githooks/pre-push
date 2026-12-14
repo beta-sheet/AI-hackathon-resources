@@ -20,7 +20,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if ! "$root/merge-queue/queue.sh" turn >/dev/null 2>&1 </dev/null; then
     echo "" >&2
     echo "Push to $main refused: it is not your turn in the merge queue." >&2
-    echo "  Join the queue:   merge-queue/queue.sh join   (or /merge-request in Claude)" >&2
+    echo "  Join the queue:   merge-queue/queue.sh join   (or /merge in Claude)" >&2
     echo "  Check the queue:  merge-queue/queue.sh status" >&2
     echo "" >&2
     exit 1

@@ -1,6 +1,6 @@
 ---
-name: setup
-description: One-time setup for a teammate's clone of the team repo - asks their name, turns on the merge queue and push guard, creates their own branch off the latest main, and sets up the queue display (a side panel in the desktop app, a status line in the terminal CLI). Use when the user runs /setup, is starting on the team repo, or the merge queue says no name is set.
+name: start
+description: One-time setup for a teammate's clone of the team repo - asks their name, turns on the merge queue and push guard, creates their own branch off the latest main, and sets up the queue display (a side panel in the desktop app, a status line in the terminal CLI). Use when the user runs /start or /setup, is starting on the team repo, or the merge queue says no name is set.
 ---
 
 # Set up this clone for the team
@@ -93,18 +93,23 @@ If Claude Code asked whether to trust this folder or allow its hooks, remind the
 
 End with this overview, as is (fill in the run command from `CLAUDE.md` if the team changed it):
 
-> **What you can use now**
+> **How sharing work works**
+>
+> You work on your own branch. Your team merges into `main` one person at a time, in two steps:
+>
+> 1. **`/merge`**: when you have something worth sharing. I commit your work with a message I write, add a one-line summary for your teammates, and put you in the queue. Keep working while you wait.
+> 2. **`/land`**: when I tell you it's your turn. I bring in your teammates' latest work and fit yours to it, fix anything obviously broken, and open the app with a short checklist. You test it and tell me what's wrong; we fix it together. When you say it looks good, I push to `main` and pass the turn on.
+>
+> Keep turns short (about 15 minutes) and merge often: small merges are much easier.
+>
+> **Also useful**
 >
 > | | |
 > |---|---|
-> | `/merge-request` | Commit your work and get in line to merge it into `main`. You can keep working while you wait. |
-> | `/land` | On your turn (Claude tells you): bring in teammates' work, test the app, then push to `main`. |
-> | `/setup` | This setup. Safe to run again; it only does what's missing. |
-> | `/merge-queue` | Reopen the queue side panel (desktop app). |
+> | `/merge-queue` | Reopen the queue side panel. |
 > | `merge-queue/queue.sh status` | See the queue: who has the turn, who's waiting. |
 > | `merge-queue/queue.sh leave` | Leave the line, e.g. if your turn is stuck. |
-> | `python3 app/server.py` | Start the app at http://localhost:8000, or just ask Claude to run it. |
->
-> The loop: work here, `/merge-request` when you have something to share, `/land` when it's your turn.
+> | `python3 app/server.py` | Start the app at http://localhost:8000, or just ask me to run it. |
+> | `/start` | This setup. Safe to run again; it only does what's missing. |
 
 Leave out the `/merge-queue` row in the terminal CLI.

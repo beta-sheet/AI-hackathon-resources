@@ -199,7 +199,7 @@ run_statusline() {
   [ -t 0 ] || cat >/dev/null   # Claude Code sends session JSON on stdin; not needed
   local me total held over i=0 name branch joined msg out="" color reset=$'\033[0m'
   me="$(git config hackathon.name 2>/dev/null || git config user.name 2>/dev/null)"
-  if [ -z "$(git config hackathon.name 2>/dev/null)" ]; then echo "Merge queue: run /setup"; exit 0; fi
+  if [ -z "$(git config hackathon.name 2>/dev/null)" ]; then echo "Merge queue: run /start"; exit 0; fi
   maybe_fetch 25
   Q="$(read_file QUEUE)"; T="$(read_file TURN_SINCE)"
   total="$(printf '%s\n' "$Q" | awk 'NF' | wc -l | tr -d ' ')"

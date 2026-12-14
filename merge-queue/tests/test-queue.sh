@@ -89,7 +89,7 @@ check "override lets an organizer push" '(cd "$WORK/carol" && git commit -q --al
 check "join from main is refused" '! (cd "$WORK/org" && merge-queue/queue.sh setup org >/dev/null && merge-queue/queue.sh join 2>/dev/null)'
 
 echo "Summaries, status line and JSON"
-check "status line before setup asks for /setup" '[[ "$(cd "$WORK/remote.git/.." && git clone -q remote.git fresh 2>/dev/null; cd fresh && merge-queue/queue.sh statusline </dev/null)" == *"run /setup"* ]]'
+check "status line before setup asks for /start" '[[ "$(cd "$WORK/remote.git/.." && git clone -q remote.git fresh 2>/dev/null; cd fresh && merge-queue/queue.sh statusline </dev/null)" == *"run /start"* ]]'
 check "status line shows an empty queue" '[[ "$(q alice statusline </dev/null)" == *"empty"* ]]'
 q alice join -m 'add CSV export, "quoted" and a backslash \ here' >/dev/null
 q bob join -m "fix axis labels on the energy plot" >/dev/null

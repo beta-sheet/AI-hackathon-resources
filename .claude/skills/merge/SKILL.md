@@ -1,5 +1,5 @@
 ---
-name: merge-request
+name: merge
 description: Put the user in the team's merge queue so they get a turn to merge their branch into main, or show where they are in it. Commits their work with a message Claude writes and gives teammates a one-line summary. Use when the user wants to merge, land, push or share their work with the team, or asks about the queue or whose turn it is.
 ---
 
@@ -7,7 +7,7 @@ description: Put the user in the team's merge queue so they get a turn to merge 
 
 The team merges into `main` one person at a time. This skill gets the user in line. The merge itself happens later with `/land`, when it's their turn.
 
-1. **Check setup.** Run `git config core.hooksPath` and `git config hackathon.name`. If the hooks path isn't `merge-queue/githooks` or no name is set, follow the `/setup` skill first, then continue here.
+1. **Check setup.** Run `git config core.hooksPath` and `git config hackathon.name`. If the hooks path isn't `merge-queue/githooks` or no name is set, follow the `/start` skill first, then continue here.
 
 2. **Make sure they're on their own branch.** If the current branch is `main`, create one first (`git switch -c <their-name>`), carrying their changes along. Never commit on `main`.
 
