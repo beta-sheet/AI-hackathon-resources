@@ -120,7 +120,7 @@ minutes_since() { echo $(( ( $(date +%s) - ${1:-$(date +%s)} ) / 60 )); }
 
 print_status() {
   local me holder pos held line i=0 name branch summary
-  me="$(my_name)"
+  me="$(git config hackathon.name 2>/dev/null || true)"  # status works before setup
   if [ -z "$Q" ]; then
     echo "The merge queue is empty. Nobody holds the turn."
   else
@@ -142,11 +142,13 @@ print_status() {
 $Q
 EOF
     pos="$(position_of "$Q" "$me")"
-    if [ -z "$pos" ]; then echo "You ($me) are not in the queue."
+    if [ -z "$me" ]; then :
+    elif [ -z "$pos" ]; then echo "You ($me) are not in the queue."
     elif [ "$pos" = 1 ]; then echo "It is YOUR turn ($me)."
     else echo "You ($me) are number $pos; $((pos - 1)) ahead of you."
     fi
   fi
+  if [ -z "$me" ]; then echo "(No queue name set in this clone yet: run /start.)"; fi
   line="$(git log -1 --format='%h %s (%an, %cr)' "refs/remotes/$REMOTE/$(main_branch)" 2>/dev/null || true)"
   [ -n "$line" ] && echo "Latest on $(main_branch): $line"
   return 0

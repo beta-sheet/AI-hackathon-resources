@@ -90,6 +90,7 @@ check "join from main is refused" '! (cd "$WORK/org" && merge-queue/queue.sh set
 
 echo "Summaries, status line and JSON"
 check "status line before setup asks for /start" '[[ "$(cd "$WORK/remote.git/.." && git clone -q remote.git fresh 2>/dev/null; cd fresh && merge-queue/queue.sh statusline </dev/null)" == *"run /start"* ]]'
+check "status works before setup (for the name check in /start)" '[[ "$(cd "$WORK/fresh" && merge-queue/queue.sh status 2>&1)" == *"run /start"* ]]'
 check "status line shows an empty queue" '[[ "$(q alice statusline </dev/null)" == *"empty"* ]]'
 q alice join -m 'add CSV export, "quoted" and a backslash \ here' >/dev/null
 q bob join -m "fix axis labels on the energy plot" >/dev/null
