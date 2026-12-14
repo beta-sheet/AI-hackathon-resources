@@ -4,7 +4,14 @@ A starter repo for teams of about three, each working in their own Claude Code s
 
 ## Quick start
 
-1. **Get the repo.** Fork it on GitHub (or click **Use this template**), or clone your team's copy:
+**One person per team** makes the team's repo:
+
+1. On this repo's GitHub page, click **Use this template → Create a new repository**. Pick an owner and a name (e.g. `hackathon-team-1`); private is fine.
+2. In the new repo, go to **Settings → Collaborators** and add your teammates with **Write** access. They accept the email invite.
+
+**Then everyone:**
+
+1. Clone the team's repo:
 
    ```bash
    git clone <your team's repo URL>
@@ -30,12 +37,6 @@ Never push to `main` yourself: a git pre-push guard refuses it without the turn.
 | `.claude/` | The Claude Code skills (`/start`, `/commit`, `/land`) and settings that drive the queue. |
 | `challenge-tasks/` | The tasks for this hackathon. The only hackathon-specific folder: replace it for another event. |
 
-## Making team repos (organizers)
-
-1. Make one copy per team, e.g. `hackathon-team-1`, with **Use this template** or a fork. A template copy can be private; a fork of a public repo stays public.
-2. In each copy, fill in "The task" in `CLAUDE.md`, for example by pointing to a file in `challenge-tasks/`, and push to `main`. The push guard isn't active in your clone until you run `/start`, so this goes straight through.
-3. Add the team members as collaborators with write access.
-
 ## `challenge-tasks/`
 
-The tasks for this hackathon: setting up protein and protein-ligand systems (CDK2 with new ligands, PFKFB3, Spruce preparation and docking) for MD simulations.
+The tasks for this hackathon: setting up protein and protein-ligand systems (CDK2 with new ligands, PFKFB3, Spruce preparation and docking) for MD simulations. Tell Claude which one your team is working on, or note it under "The task" in `CLAUDE.md`.
