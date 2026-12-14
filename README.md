@@ -18,7 +18,7 @@ A starter repo for teams of about three, each working in their own Claude Code s
    ```
 
 2. **Open the folder in Claude Code** (desktop app or `claude` in a terminal). If it asks whether to trust the folder, allow it.
-3. **Type `/start`.** Claude asks your name, creates your branch, sets up the queue, and explains how `/commit` and `/land` work.
+3. **Type `/start`.** Claude asks your name, creates your branch, opens the app and the queue side by side, and explains how `/commit` and `/land` work.
 
 You need git, bash, Python 3 and Claude Code running on your own machine. Cloud sessions aren't supported, because testing by hand needs the app on your laptop.
 

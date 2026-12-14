@@ -1,6 +1,6 @@
 ---
 name: start
-description: One-time setup: asks your name, creates your branch, turns on the merge queue and shows the queue. Use for /start or /setup, or when no queue name is set.
+description: Set up and open the workspace: asks your name, creates your branch, turns on the merge queue, and opens the app and the queue. Use for /start or /setup, or when no queue name is set.
 ---
 
 # Set up this clone for the team
@@ -16,7 +16,7 @@ Run:
 
 Also check the queue display (step 6): `.claude/settings.local.json` has a `statusLine` running `queue.sh statusline` (terminal), or `enabledPlugins` has `merge-queue-panel@team-tools` (desktop app).
 
-If a name is set, the hooks path is `merge-queue/githooks`, the current branch isn't `main` and the display is set up, setup is already complete. Tell the user their name and branch and stop. If only some of it is done, do only the missing steps.
+If a name is set, the hooks path is `merge-queue/githooks`, the current branch isn't `main` and the display is set up, setup is already complete. Tell the user their name and branch, then go to step 7 to open the queue and the app. If only some of it is done, do only the missing steps.
 
 ## 2. Ask for their name
 
@@ -59,7 +59,7 @@ Check which app this session runs in: `echo "$CLAUDE_CODE_ENTRYPOINT"`.
 - The panel shows who has the turn, who's waiting with their summaries, the total in line and recent commits on `main`. It refreshes every 30 seconds.
 - If the install fails because a marketplace named `team-tools` already exists (e.g. from another clone), run `"${CLAUDE_CODE_EXECPATH:-claude}" plugin marketplace remove team-tools` and try once more.
 - `--scope local` turns the panel on for this folder only.
-- It loads in the user's **next** session in this folder. Tell them to start a new session; `/merge-queue` reopens the panel if they close it.
+- A newly installed panel loads after the user types `/reload-plugins` (you can't run it for them), or in their next session. It then opens by itself; `/merge-queue` reopens it if they close it.
 
 **`cli` (the terminal): add the status line.** Edit `.claude/settings.local.json`, creating it if needed and keeping any keys already there, so it contains:
 
@@ -82,11 +82,25 @@ Check which app this session runs in: `echo "$CLAUDE_CODE_ENTRYPOINT"`.
 
 `.claude/settings.local.json` is personal and stays out of git.
 
-## 7. Confirm and show what's available
+## 7. Open the queue and the app
+
+Open both, each in its own tab or panel, so the user sees them side by side.
+
+1. **Start the app** in the background from the repo root, the way `CLAUDE.md` says under "How to run" (normally `python3 app/server.py`). Wait for its "Serving on" line. If the port is taken, use `PORT=8001` (and that URL below).
+2. **Open the app:**
+   - Desktop app: open http://localhost:8000 in the built-in browser.
+   - Terminal CLI: `open http://localhost:8000` (macOS) or `xdg-open http://localhost:8000` (Linux), which opens a tab in their browser.
+3. **Open the queue:**
+   - Desktop app: if the panel was already installed, it's open as its own panel (`/merge-queue` reopens it). If you installed it just now, ask the user to type `/reload-plugins`; the queue panel then opens next to the app.
+   - Terminal CLI: the queue is the status line at the bottom of the terminal. For a fuller view they can run `merge-queue/queue.sh status` in another terminal tab.
+
+The app server stops when this session ends; ask Claude to start it again in a new session.
+
+## 8. Confirm and show what's available
 
 Tell the user, in a few lines:
 - their queue name and branch
-- which display they got and when it appears
+- that the app and the queue are open (and, in the desktop app, whether they still need to type `/reload-plugins`)
 - that pushes to `main` now only work during their turn
 
 If Claude Code asked whether to trust this folder or allow its hooks, remind them to allow it. The hook is what tells them in the chat when it's their turn.
