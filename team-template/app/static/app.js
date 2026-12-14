@@ -21,11 +21,20 @@ function show(structure) {
   viewer.render();
 }
 
+const NO_SERVER =
+  "Can't reach the app server. Start it from the repo root with `python3 app/server.py`, then open http://localhost:8000.";
+
 async function load(pdbId) {
+  if (location.protocol === "file:") return setStatus(NO_SERVER, true);
   button.disabled = true;
   setStatus(`Loading ${pdbId}…`);
   try {
-    const resp = await fetch(`/api/structure/${encodeURIComponent(pdbId)}`);
+    let resp;
+    try {
+      resp = await fetch(`/api/structure/${encodeURIComponent(pdbId)}`);
+    } catch {
+      throw new Error(NO_SERVER); // network error: the server isn't running
+    }
     const body = await resp.json();
     if (!resp.ok) throw new Error(body.error || `HTTP ${resp.status}`);
     show(body);
@@ -45,7 +54,9 @@ form.addEventListener("submit", (event) => {
 
 // Open a structure straight from the URL, e.g. http://localhost:8000/?id=6HVI
 const initial = new URLSearchParams(location.search).get("id");
-if (initial) {
+if (location.protocol === "file:") {
+  setStatus(NO_SERVER, true);
+} else if (initial) {
   input.value = initial.toUpperCase();
   load(input.value);
 }
