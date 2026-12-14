@@ -105,7 +105,7 @@ Tell the user, in a few lines:
 
 If Claude Code asked whether to trust this folder or allow its hooks, remind them to allow it. The hook is what tells them in the chat when it's their turn.
 
-End with this overview, as is (fill in the run command from `CLAUDE.md` if the team changed it):
+End with this overview, as is:
 
 > **How sharing work works**
 >
@@ -113,12 +113,3 @@ End with this overview, as is (fill in the run command from `CLAUDE.md` if the t
 > 2. **`/land`**: on your turn (I'll tell you), I bring in teammates' work and open the app for you to test. Once you say it looks good, I push to `main`.
 >
 > Keep turns short (about 15 minutes) and commit often.
->
-> | Also useful | |
-> |---|---|
-> | `/merge-queue` | Reopen the queue panel |
-> | `merge-queue/queue.sh status` | See the queue |
-> | `merge-queue/queue.sh leave` | Leave the queue |
-> | `python3 app/server.py` | Start the app (http://localhost:8000), or ask me to |
-
-Leave out the `/merge-queue` row in the terminal CLI.
