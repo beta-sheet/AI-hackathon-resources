@@ -33,14 +33,16 @@ Then:
 
 **Tell the user** in a few lines what teammates changed, and what you changed in their code to fit.
 
-## 4. Test by hand
+## 4. Fix obvious issues, then test by hand
 
-Start the app the way `CLAUDE.md` says under "How to run". Give the user a short checklist of what to click through or look at. Cover:
-- their own changes
-- teammates' new changes
-- anything where the two meet
+1. **Check it runs before showing the user.** Start the app the way `CLAUDE.md` says under "How to run". If it's already running from before the merge, restart it, so it runs the merged code. Fix obvious problems yourself first: the server crashes, a page fails to load, errors in the browser console or the server output, a feature from either side that the merge broke. Commit the fixes.
+2. **Open the interface for the user**, or reload it if it's already open: the built-in browser in the desktop app, `open <url>` in the CLI.
+3. **Give a short checklist** of what to click through or look at. Cover:
+   - their own changes
+   - teammates' new changes
+   - anything where the two meet
 
-Then **wait**. The user tests and reports problems, and you fix them together, committing as you go. Don't push until the user explicitly says it works.
+Then **wait**. The user tests and gives feedback. Fix what they report, commit, restart or reload the app, and say what to look at again. Repeat until the user gives a clear green light ("works", "looks good", "merge it"). Don't push before that.
 
 If the turn is running long (`scripts/queue.sh status` shows the minutes), say so. If the work can't be finished soon, offer to give up the turn (`scripts/queue.sh leave`) and rejoin later. Their merged branch is kept.
 

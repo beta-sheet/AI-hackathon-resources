@@ -26,6 +26,10 @@ Each of you runs your **own Claude Code session on your own laptop** (the deskto
 
 Without Claude, the same setup is `scripts/queue.sh setup "Your Name"` followed by `git switch -c your-name`.
 
+## The app
+
+The starter app is a web page that asks for a PDB ID and shows the structure in 3D. Start it with `python3 app/server.py` and open http://localhost:8000 (or ask Claude to). Python 3 is all it needs.
+
 ## The loop
 
 1. **Work** on your branch with Claude.
@@ -33,8 +37,8 @@ Without Claude, the same setup is `scripts/queue.sh setup "Your Name"` followed 
 3. **When it's your turn,** Claude tells you (or check with `scripts/queue.sh status`). Type `/land`. Claude will:
    - pull the latest `main` and fit your work together with your teammates' changes
    - summarize what they changed
-   - start the app and give you a short checklist to test by hand
-4. **Test it.** Tell Claude what's broken and fix it together. When it works, say so.
+   - restart the app, fix obvious breakage, then open it for you with a short checklist
+4. **Test it and give feedback.** Claude fixes what you report and reloads the app. When it works, give the green light ("looks good, merge it").
 5. **Claude pushes to `main`** and passes the turn to the next person.
 
 When teammates land work, Claude mentions it. You get their changes at your next `/land`, or right away if you ask Claude to merge `main` now.

@@ -15,7 +15,7 @@ cp -R team-template/. hackathon-team-1/
 ```
 
 Then, in the new repo:
-1. Fill in the "The task", "How to run" and "How to check it by hand" sections of `CLAUDE.md`, and add starter code.
+1. Fill in "The task" in `CLAUDE.md` (for example from `challenge-tasks/`). The template already has a starter app (a PDB viewer) and its "How to run" and "How to check it by hand" sections; update those if you add your own starter code.
 2. Commit and push to `main`. The guard isn't active in your clone until you run `scripts/queue.sh setup`, so this push goes straight through.
 3. Add the team members as collaborators with write access.
 
@@ -41,6 +41,8 @@ Example tasks for teams to tackle: setting up protein-ligand systems (CDK2 with 
 
 | File | Purpose |
 |---|---|
+| `app/` | Starter web app: enter a PDB ID, see the structure in 3D (`python3 app/server.py`, stdlib only) |
+| `.claude/launch.json` | Lets Claude open the app in the desktop app's built-in browser |
 | `scripts/queue.sh` | The queue (`setup`, `join`, `status`, `turn`, `done`, `leave`, `remove`, `hook`, `statusline`, `json`) |
 | `.githooks/pre-push` | Blocks pushes to `main` without the turn |
 | `.claude/settings.json` | Prompt hook that announces your turn and teammates' landings |

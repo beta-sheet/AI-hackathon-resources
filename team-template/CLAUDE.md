@@ -4,13 +4,30 @@
 
 <!-- Organizers: describe the hackathon task here, or point to TASK.md. -->
 
+## The app
+
+A small web app, Python standard library only (no installs):
+- `app/server.py` serves the page and a JSON API. `GET /api/structure/<PDB ID>` downloads the structure from the RCSB. Add processing there or as new `/api/` routes.
+- `app/static/` holds the page (`index.html`, `app.js`, `style.css`). It draws structures with 3Dmol.js from a CDN.
+
 ## How to run
 
-<!-- Organizers: the exact command(s) to start the app, and how to open it (URL, window). -->
+From the repo root, start the server in the background, so the session stays free:
+
+```bash
+python3 app/server.py
+```
+
+Then open http://localhost:8000. In the desktop app, use the built-in browser: `.claude/launch.json` defines it as `app`. In the CLI, run `open http://localhost:8000`. `?id=1UBQ` in the URL loads a structure straight away.
+
+The server doesn't reload code by itself. After changing `server.py`, stop and restart it. After changing `app/static/`, reload the page. If port 8000 is taken, set `PORT=8001`.
 
 ## How to check it by hand
 
-<!-- Organizers: what a person should look at to see whether it works. -->
+- Enter a PDB ID (try `1UBQ`, and `6HVI` for a ligand). The protein shows as a rainbow cartoon and ligands as green sticks. Rotate it with the mouse.
+- The status line shows the entry's title.
+- A bad ID (`ZZZZ`) gives a red error message, not a blank page.
+- Whatever new features the merged code adds.
 
 ## Team workflow (merge queue)
 
