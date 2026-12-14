@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { QueueData } from '../types'
 
 // Side panel for the team merge queue (Claude desktop app).
-// Data comes from `scripts/queue.sh json` in the team repo, every 30 seconds.
+// Data comes from `merge-queue/queue.sh json` in the team repo, every 30 seconds.
 
 const PANE = 'merge-queue'
 const TITLE = 'Merge queue'
@@ -26,7 +26,7 @@ let root = ''
 async function refresh($: EngineInterface, force = false) {
   if (!root) return
   try {
-    const run = await $.process.run(['bash', `${root}/scripts/queue.sh`, 'json'], {
+    const run = await $.process.run(['bash', `${root}/merge-queue/queue.sh`, 'json'], {
       cwd: root,
       timeoutMs: 20_000,
       env: force ? { QUEUE_FETCH_INTERVAL: '0' } : {},
@@ -47,7 +47,7 @@ export const register: Register = on => {
       .catch(() => null)
     const dir = top && top.exitCode === 0 ? top.stdout.trim() : ''
     const hasQueue = dir
-      ? (await $.process.run(['test', '-f', `${dir}/scripts/queue.sh`], { timeoutMs: 5_000 }).catch(() => null))
+      ? (await $.process.run(['test', '-f', `${dir}/merge-queue/queue.sh`], { timeoutMs: 5_000 }).catch(() => null))
           ?.exitCode === 0
       : false
     root = hasQueue ? dir : ''

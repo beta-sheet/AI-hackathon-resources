@@ -16,7 +16,7 @@ Run:
 
 Also check the queue display (step 6): `.claude/settings.local.json` has a `statusLine` running `queue.sh statusline` (terminal), or `enabledPlugins` has `merge-queue-panel@team-tools` (desktop app).
 
-If a name is set, the hooks path is `.githooks`, the current branch isn't `main` and the display is set up, setup is already complete. Tell the user their name and branch and stop. If only some of it is done, do only the missing steps.
+If a name is set, the hooks path is `merge-queue/githooks`, the current branch isn't `main` and the display is set up, setup is already complete. Tell the user their name and branch and stop. If only some of it is done, do only the missing steps.
 
 ## 2. Ask for their name
 
@@ -24,7 +24,7 @@ Ask the user what name their teammates know them by, for example "Ana" or "Ben K
 
 Then check the name isn't already taken by a teammate. Run `git fetch origin`, then:
 - `git branch -r` for existing teammate branches
-- `scripts/queue.sh status` for names in the queue
+- `merge-queue/queue.sh status` for names in the queue
 
 If someone already uses that name, ask for a different one, for example with a last initial.
 
@@ -34,7 +34,7 @@ If `git config user.name` or `git config user.email` is empty, ask the user whic
 
 ## 4. Turn on the queue
 
-Run `scripts/queue.sh setup "<name>"`. It saves their queue name and turns on the guard that blocks pushes to `main` unless it's their turn.
+Run `merge-queue/queue.sh setup "<name>"`. It saves their queue name and turns on the guard that blocks pushes to `main` unless it's their turn.
 
 ## 5. Create their branch
 
@@ -53,7 +53,7 @@ Check which app this session runs in: `echo "$CLAUDE_CODE_ENTRYPOINT"`.
 **`claude-desktop` (the Claude desktop app): install the side panel.** From the repo root, run:
 
 ```bash
-"${CLAUDE_CODE_EXECPATH:-claude}" plugin install merge-queue-panel --marketplace ./tools/merge-queue-panel --scope local --json
+"${CLAUDE_CODE_EXECPATH:-claude}" plugin install merge-queue-panel --marketplace ./merge-queue/panel --scope local --json
 ```
 
 - The panel shows who has the turn, who's waiting with their summaries, the total in line and recent commits on `main`. It refreshes every 30 seconds.
@@ -67,7 +67,7 @@ Check which app this session runs in: `echo "$CLAUDE_CODE_ENTRYPOINT"`.
 {
   "statusLine": {
     "type": "command",
-    "command": "bash '<absolute path of the repo root>/scripts/queue.sh' statusline",
+    "command": "bash '<absolute path of the repo root>/merge-queue/queue.sh' statusline",
     "refreshInterval": 30
   }
 }
@@ -82,12 +82,29 @@ Check which app this session runs in: `echo "$CLAUDE_CODE_ENTRYPOINT"`.
 
 `.claude/settings.local.json` is personal and stays out of git.
 
-## 7. Confirm
+## 7. Confirm and show what's available
 
 Tell the user, in a few lines:
 - their queue name and branch
 - which display they got and when it appears
 - that pushes to `main` now only work during their turn
-- the loop: work here, `/merge-request` when they have something to share, `/land` when Claude says it's their turn
 
 If Claude Code asked whether to trust this folder or allow its hooks, remind them to allow it. The hook is what tells them in the chat when it's their turn.
+
+End with this overview, as is (fill in the run command from `CLAUDE.md` if the team changed it):
+
+> **What you can use now**
+>
+> | | |
+> |---|---|
+> | `/merge-request` | Commit your work and get in line to merge it into `main`. You can keep working while you wait. |
+> | `/land` | On your turn (Claude tells you): bring in teammates' work, test the app, then push to `main`. |
+> | `/setup` | This setup. Safe to run again; it only does what's missing. |
+> | `/merge-queue` | Reopen the queue side panel (desktop app). |
+> | `merge-queue/queue.sh status` | See the queue: who has the turn, who's waiting. |
+> | `merge-queue/queue.sh leave` | Leave the line, e.g. if your turn is stuck. |
+> | `python3 app/server.py` | Start the app at http://localhost:8000, or just ask Claude to run it. |
+>
+> The loop: work here, `/merge-request` when you have something to share, `/land` when it's your turn.
+
+Leave out the `/merge-queue` row in the terminal CLI.

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Simulates three teammates (alice, bob, carol) sharing a local bare repo and
-# exercises team-template/scripts/queue.sh, the pre-push guard and the hook.
+# exercises merge-queue/queue.sh, the pre-push guard and the hook.
 set -uo pipefail
 
-KIT="$(cd "$(dirname "$0")/../team-template" && pwd)"
+KIT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/queue-test.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 export QUEUE_FETCH_INTERVAL=0 GIT_CONFIG_NOSYSTEM=1
@@ -18,7 +18,7 @@ g() { git -c init.defaultBranch=main "$@"; }
 # Remote + organizer seed commit
 g init -q --bare "$WORK/remote.git"
 g clone -q "$WORK/remote.git" "$WORK/org" 2>/dev/null
-cp -R "$KIT/." "$WORK/org/"
+rsync -a --exclude .git --exclude .DS_Store --exclude .claude/settings.local.json "$KIT/" "$WORK/org/"
 (cd "$WORK/org" && git config user.name Org && git config user.email org@example.com \
   && git add -A && git commit -qm "seed" && git push -q origin main)
 git -C "$WORK/remote.git" symbolic-ref HEAD refs/heads/main
@@ -26,9 +26,9 @@ git -C "$WORK/remote.git" symbolic-ref HEAD refs/heads/main
 for p in alice bob carol dave; do
   g clone -q "$WORK/remote.git" "$WORK/$p"
   (cd "$WORK/$p" && git config user.name "$p" && git config user.email "$p@example.com" \
-    && scripts/queue.sh setup "$p" >/dev/null && git switch -q -c "$p-branch")
+    && merge-queue/queue.sh setup "$p" >/dev/null && git switch -q -c "$p-branch")
 done
-q() { (cd "$WORK/$1" && shift && scripts/queue.sh "$@"); }
+q() { (cd "$WORK/$1" && shift && merge-queue/queue.sh "$@"); }
 
 echo "Empty queue"
 check "status works with no queue branch" '[[ "$(q alice status)" == *"queue is empty"* ]]'
@@ -86,10 +86,10 @@ check "remove passes the turn to bob" 'q bob turn >/dev/null'
 q bob leave >/dev/null
 check "queue is empty at the end" '[[ "$(q bob status)" == *"queue is empty"* ]]'
 check "override lets an organizer push" '(cd "$WORK/carol" && git commit -q --allow-empty -m hotfix && git fetch -q && git merge -q --no-edit origin/main && QUEUE_OVERRIDE=1 git push -q origin HEAD:main 2>/dev/null)'
-check "join from main is refused" '! (cd "$WORK/org" && scripts/queue.sh setup org >/dev/null && scripts/queue.sh join 2>/dev/null)'
+check "join from main is refused" '! (cd "$WORK/org" && merge-queue/queue.sh setup org >/dev/null && merge-queue/queue.sh join 2>/dev/null)'
 
 echo "Summaries, status line and JSON"
-check "status line before setup asks for /setup" '[[ "$(cd "$WORK/remote.git/.." && git clone -q remote.git fresh 2>/dev/null; cd fresh && scripts/queue.sh statusline </dev/null)" == *"run /setup"* ]]'
+check "status line before setup asks for /setup" '[[ "$(cd "$WORK/remote.git/.." && git clone -q remote.git fresh 2>/dev/null; cd fresh && merge-queue/queue.sh statusline </dev/null)" == *"run /setup"* ]]'
 check "status line shows an empty queue" '[[ "$(q alice statusline </dev/null)" == *"empty"* ]]'
 q alice join -m 'add CSV export, "quoted" and a backslash \ here' >/dev/null
 q bob join -m "fix axis labels on the energy plot" >/dev/null

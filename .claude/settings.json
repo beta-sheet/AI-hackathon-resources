@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/queue.sh hook",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/merge-queue/queue.sh hook",
             "timeout": 15
           }
         ]
@@ -14,8 +14,8 @@
   },
   "permissions": {
     "allow": [
-      "Bash(scripts/queue.sh:*)",
-      "Bash(./scripts/queue.sh:*)"
+      "Bash(merge-queue/queue.sh:*)",
+      "Bash(./merge-queue/queue.sh:*)"
     ]
   }
 }

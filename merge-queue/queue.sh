@@ -7,7 +7,7 @@
 # this script then re-reads the queue and retries. Your working tree is never
 # touched.
 #
-# Usage: scripts/queue.sh <command>
+# Usage: merge-queue/queue.sh <command>
 #   setup [name]    one-time setup per clone: your queue name + the pre-push guard
 #   join [-m msg]   get in line (uses your current branch); -m sets the summary
 #                   teammates see; if you are already in line, -m updates it
@@ -49,7 +49,7 @@ main_branch() {
 my_name() {
   local n
   n="$(git config hackathon.name || git config user.name || true)"
-  [ -n "$n" ] || die "no name set. Run: scripts/queue.sh setup \"Your Name\""
+  [ -n "$n" ] || die "no name set. Run: merge-queue/queue.sh setup \"Your Name\""
   echo "$n"
 }
 
@@ -281,7 +281,7 @@ run_hook() {
       echo "MERGE QUEUE: It is now $me's turn to merge into $main. Tell the user at the start of your reply, and offer to start /land. The turn is limited to about $TURN_LIMIT_MIN minutes."
       echo "$T" > "$STATE_DIR/notified_turn"
     elif [ "$(minutes_since "$T")" -ge "$TURN_LIMIT_MIN" ]; then
-      echo "MERGE QUEUE: $me has held the merge turn for $(minutes_since "$T") minutes (limit $TURN_LIMIT_MIN). Remind the user briefly: finish /land soon, or run scripts/queue.sh leave and rejoin later."
+      echo "MERGE QUEUE: $me has held the merge turn for $(minutes_since "$T") minutes (limit $TURN_LIMIT_MIN). Remind the user briefly: finish /land soon, or run merge-queue/queue.sh leave and rejoin later."
     fi
   fi
 
@@ -306,10 +306,10 @@ case "$cmd" in
   setup)
     if [ -n "${1:-}" ]; then git config hackathon.name "$1"; fi
     if [ -z "$(git config hackathon.name || true)" ]; then
-      die "give your name once: scripts/queue.sh setup \"Your Name\" (each teammate needs a different name)"
+      die "give your name once: merge-queue/queue.sh setup \"Your Name\" (each teammate needs a different name)"
     fi
-    git config core.hooksPath .githooks
-    chmod +x scripts/queue.sh .githooks/* 2>/dev/null || true
+    git config core.hooksPath merge-queue/githooks
+    chmod +x merge-queue/queue.sh merge-queue/githooks/* 2>/dev/null || true
     echo "Queue name: $(git config hackathon.name). The pre-push guard is on: pushes to $(main_branch) need your turn."
     ;;
   join)
@@ -342,7 +342,7 @@ case "$cmd" in
     echo "Left the queue."
     ;;
   remove)
-    [ -n "${1:-}" ] || die "usage: scripts/queue.sh remove <name>"
+    [ -n "${1:-}" ] || die "usage: merge-queue/queue.sh remove <name>"
     LEAVE_WHO="$1" mutate do_leave
     echo "Removed $1 from the queue."
     ;;

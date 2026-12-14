@@ -7,7 +7,7 @@ description: Put the user in the team's merge queue so they get a turn to merge 
 
 The team merges into `main` one person at a time. This skill gets the user in line. The merge itself happens later with `/land`, when it's their turn.
 
-1. **Check setup.** Run `git config core.hooksPath` and `git config hackathon.name`. If the hooks path isn't `.githooks` or no name is set, follow the `/setup` skill first, then continue here.
+1. **Check setup.** Run `git config core.hooksPath` and `git config hackathon.name`. If the hooks path isn't `merge-queue/githooks` or no name is set, follow the `/setup` skill first, then continue here.
 
 2. **Make sure they're on their own branch.** If the current branch is `main`, create one first (`git switch -c <their-name>`), carrying their changes along. Never commit on `main`.
 
@@ -20,12 +20,12 @@ The team merges into `main` one person at a time. This skill gets the user in li
 
 5. **Push the branch** as a backup and so teammates can look: `git push -u origin HEAD`.
 
-6. **Join with the summary:** `scripts/queue.sh join -m "<summary>"`. It prints the queue. If they're already in line, this only updates their summary and their place stays the same.
+6. **Join with the summary:** `merge-queue/queue.sh join -m "<summary>"`. It prints the queue. If they're already in line, this only updates their summary and their place stays the same.
 
 7. **Tell the user**, in two or three lines: the commit message, their position and who has the turn now. Then:
    - If it's already their turn, offer to start `/land` now.
    - Otherwise, say they can keep working, and that you'll tell them when their turn comes. They can also watch the queue panel or status line.
 
-If there's nothing new to commit and they're already in line, `scripts/queue.sh status` shows the queue; that's the way to check it.
+If there's nothing new to commit and they're already in line, `merge-queue/queue.sh status` shows the queue; that's the way to check it.
 
-To leave the queue: `scripts/queue.sh leave`.
+To leave the queue: `merge-queue/queue.sh leave`.

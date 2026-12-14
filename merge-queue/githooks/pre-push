@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Refuse pushes to main unless you hold the merge-queue turn.
-# Turned on per clone by: scripts/queue.sh setup
+# Turned on per clone by: merge-queue/queue.sh setup
 # Emergency bypass (e.g. organizers): QUEUE_OVERRIDE=1 git push ...
 remote="$1"
 root="$(git rev-parse --show-toplevel)"
@@ -17,11 +17,11 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     echo "pre-push: QUEUE_OVERRIDE=1, pushing to $main without checking the queue." >&2
     continue
   fi
-  if ! "$root/scripts/queue.sh" turn >/dev/null 2>&1 </dev/null; then
+  if ! "$root/merge-queue/queue.sh" turn >/dev/null 2>&1 </dev/null; then
     echo "" >&2
     echo "Push to $main refused: it is not your turn in the merge queue." >&2
-    echo "  Join the queue:   scripts/queue.sh join   (or /merge-request in Claude)" >&2
-    echo "  Check the queue:  scripts/queue.sh status" >&2
+    echo "  Join the queue:   merge-queue/queue.sh join   (or /merge-request in Claude)" >&2
+    echo "  Check the queue:  merge-queue/queue.sh status" >&2
     echo "" >&2
     exit 1
   fi

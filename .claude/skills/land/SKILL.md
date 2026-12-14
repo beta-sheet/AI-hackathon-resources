@@ -9,7 +9,7 @@ Only one teammate lands at a time. The pre-push guard refuses a push to `main` u
 
 ## 1. Check the turn
 
-Run `scripts/queue.sh turn`. If it prints `no`, run `scripts/queue.sh status`, tell the user who is ahead of them, offer `/merge-request` if they're not in the queue, and stop.
+Run `merge-queue/queue.sh turn`. If it prints `no`, run `merge-queue/queue.sh status`, tell the user who is ahead of them, offer `/merge-request` if they're not in the queue, and stop.
 
 ## 2. Save the user's work
 
@@ -44,7 +44,7 @@ Then:
 
 Then **wait**. The user tests and gives feedback. Fix what they report, commit, restart or reload the app, and say what to look at again. Repeat until the user gives a clear green light ("works", "looks good", "merge it"). Don't push before that.
 
-If the turn is running long (`scripts/queue.sh status` shows the minutes), say so. If the work can't be finished soon, offer to give up the turn (`scripts/queue.sh leave`) and rejoin later. Their merged branch is kept.
+If the turn is running long (`merge-queue/queue.sh status` shows the minutes), say so. If the work can't be finished soon, offer to give up the turn (`merge-queue/queue.sh leave`) and rejoin later. Their merged branch is kept.
 
 ## 5. Push to main
 
@@ -54,6 +54,6 @@ If the turn is running long (`scripts/queue.sh status` shows the minutes), say s
 
 ## 6. Pass the turn on
 
-Run `scripts/queue.sh done`. It prints who's next. Tell the user their work is on `main` and who goes next.
+Run `merge-queue/queue.sh done`. It prints who's next. Tell the user their work is on `main` and who goes next.
 
-If anything fails partway, don't leave the turn held silently. Tell the user, and either fix it or run `scripts/queue.sh leave`.
+If anything fails partway, don't leave the turn held silently. Tell the user, and either fix it or run `merge-queue/queue.sh leave`.

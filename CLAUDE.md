@@ -2,7 +2,14 @@
 
 ## The task
 
-<!-- Organizers: describe the hackathon task here, or point to TASK.md. -->
+<!-- Organizers: describe the hackathon task here, or point to a file in challenge-tasks/. -->
+
+## Repo layout
+
+- `app/`: the app the team builds. This is where the work happens.
+- `merge-queue/`: the team's merge-queue tooling. Don't change it during the hackathon.
+- `.claude/`: skills (`/setup`, `/merge-request`, `/land`) and settings for the queue.
+- `challenge-tasks/`: task descriptions and inputs.
 
 ## The app
 
@@ -18,7 +25,7 @@ From the repo root, start the server in the background, so the session stays fre
 python3 app/server.py
 ```
 
-Then open http://localhost:8000. In the desktop app, use the built-in browser: `.claude/launch.json` defines it as `app`. In the CLI, run `open http://localhost:8000`. `?id=1UBQ` in the URL loads a structure straight away.
+Then open http://localhost:8000. In the desktop app, use the built-in browser: `.claude/launch.json` defines it as `app`. If that server exits with "Operation not permitted" (macOS folder privacy, e.g. a repo in `~/Documents`), start the server with a background shell command instead and open the URL in the built-in browser. In the CLI, run `open http://localhost:8000`. `?id=1UBQ` in the URL loads a structure straight away.
 
 The server doesn't reload code by itself. After changing `server.py`, stop and restart it. After changing `app/static/`, reload the page. If port 8000 is taken, set `PORT=8001`.
 
@@ -39,6 +46,6 @@ Three people work on this repo at once, each with their own Claude Code session 
 - **`/land`** merges the latest `main` into your branch and adapts your code to teammates' changes. You test by hand, then it pushes to `main` and passes the turn on.
 - **Only one person lands at a time.** A git pre-push guard refuses pushes to `main` from anyone without the turn. Never bypass it.
 - **Queue display:** desktop-app users get the `merge-queue-panel` side panel (`/merge-queue` reopens it); terminal users get a status line. Both come from `/setup`.
-- **Don't edit the `merge-queue` branch** by hand. Use `scripts/queue.sh` (`status`, `join`, `leave`, `done`).
+- **Don't edit the `merge-queue` branch** by hand. Use `merge-queue/queue.sh` (`status`, `join`, `leave`, `done`).
 - **Notices from the prompt hook start with "MERGE QUEUE:".** Pass them on to the user briefly. When teammates land work, don't merge it mid-task unless the user asks; it comes in at the next `/land`.
 - **Keep turns short (about 15 minutes) and merge often.** Small merges are much easier to reconcile.
