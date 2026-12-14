@@ -8,7 +8,7 @@
 
 - `app/`: the app the team builds. This is where the work happens.
 - `merge-queue/`: the team's merge-queue tooling. Don't change it during the hackathon.
-- `.claude/`: skills (`/start`, `/merge`, `/land`) and settings for the queue.
+- `.claude/`: skills (`/start`, `/commit`, `/land`) and settings for the queue.
 - `challenge-tasks/`: task descriptions and inputs.
 
 ## The app
@@ -42,7 +42,7 @@ Three people work on this repo at once, each with their own Claude Code session 
 
 - **First time in a clone** (no `git config hackathon.name`): run `/start` before anything else.
 - **Never commit or push to `main` directly.** Work on your own branch.
-- **To share work:** use `/merge` to join the merge queue. When it's your turn, a prompt hook will say so; then run `/land`.
+- **To share work:** use `/commit` to join the merge queue. When it's your turn, a prompt hook will say so; then run `/land`.
 - **`/land`** merges the latest `main` into your branch and adapts your code to teammates' changes. You test by hand, then it pushes to `main` and passes the turn on.
 - **Only one person lands at a time.** A git pre-push guard refuses pushes to `main` from anyone without the turn. Never bypass it.
 - **Queue display:** desktop-app users get the `merge-queue-panel` side panel (`/merge-queue` reopens it); terminal users get a status line. Both come from `/start`.

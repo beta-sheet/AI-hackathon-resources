@@ -137,7 +137,7 @@ export const register: Register = on => {
           </Box>
         ) : (
           <Box borderStyle="round" borderColor="subtle" padding="sm">
-            <Text dimColor>Nobody has the turn. Use /merge to get in line.</Text>
+            <Text dimColor>Nobody has the turn. Use /commit to get in line.</Text>
           </Box>
         )}
 

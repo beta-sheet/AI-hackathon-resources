@@ -1,6 +1,6 @@
 ---
 name: land
-description: Merge the user's branch into main during their merge-queue turn - pull teammates' latest main, reconcile it with the user's work, have the user test the app by hand, then push to main and pass the turn on. Use when it's the user's turn in the merge queue, or they ask to land, merge or push to main.
+description: On your queue turn: merge the latest main, test the app with the user, then push to main. Use when it's the user's turn or they ask to land.
 ---
 
 # Land your branch on main
@@ -9,7 +9,7 @@ Only one teammate lands at a time. The pre-push guard refuses a push to `main` u
 
 ## 1. Check the turn
 
-Run `merge-queue/queue.sh turn`. If it prints `no`, run `merge-queue/queue.sh status`, tell the user who is ahead of them, offer `/merge` if they're not in the queue, and stop.
+Run `merge-queue/queue.sh turn`. If it prints `no`, run `merge-queue/queue.sh status`, tell the user who is ahead of them, offer `/commit` if they're not in the queue, and stop.
 
 ## 2. Save the user's work
 

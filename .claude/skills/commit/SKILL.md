@@ -1,6 +1,6 @@
 ---
-name: merge
-description: Put the user in the team's merge queue so they get a turn to merge their branch into main, or show where they are in it. Commits their work with a message Claude writes and gives teammates a one-line summary. Use when the user wants to merge, land, push or share their work with the team, or asks about the queue or whose turn it is.
+name: commit
+description: Commit your work and join the merge queue to get it into main. Use when the user wants to share, merge or push work, or asks about the queue.
 ---
 
 # Join the merge queue

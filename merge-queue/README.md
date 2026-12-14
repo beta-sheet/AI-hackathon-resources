@@ -2,7 +2,7 @@
 
 Lets a team merge into `main` one person at a time, with no server and no GitHub Actions. The queue is a file on a `merge-queue` git branch. `queue.sh` updates it with plain git pushes; when two people write at once, git rejects the stale push and the script retries.
 
-The Claude Code side lives in `.claude/` at the repo root: the `/start`, `/merge` and `/land` skills, and a prompt hook in `.claude/settings.json` that tells you when it's your turn.
+The Claude Code side lives in `.claude/` at the repo root: the `/start`, `/commit` and `/land` skills, and a prompt hook in `.claude/settings.json` that tells you when it's your turn.
 
 | Path | Purpose |
 |---|---|
@@ -19,7 +19,7 @@ Run from anywhere in the repo:
 |---|---|
 | `merge-queue/queue.sh setup "Name"` | One-time setup per clone: your queue name and the push guard (what `/start` runs) |
 | `merge-queue/queue.sh status` | Who's in line, who has the turn and for how long |
-| `merge-queue/queue.sh join [-m "summary"]` | Get in line from your branch (what `/merge` does) |
+| `merge-queue/queue.sh join [-m "summary"]` | Get in line from your branch (what `/commit` does) |
 | `merge-queue/queue.sh leave` | Leave the line |
 | `merge-queue/queue.sh done` | End your turn after landing (`/land` does this) |
 | `merge-queue/queue.sh remove "Name"` | Remove a teammate, e.g. a stuck turn, when the team agrees |
